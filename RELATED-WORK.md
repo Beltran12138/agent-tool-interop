@@ -220,6 +220,40 @@ finds three things that bear on this project:
 > Source: arXiv:2610.00917v1, read first-hand (abstract, §5.1, §Limitations); dataset and code
 > read first-hand at the commits named in the open-coding document.
 
+## 5b. The output contract at benchmark scale (Claw-SWE-Bench)
+
+**Claw-SWE-Bench** (Zheng et al., TokenRhythm / Infinigence AI and others, arXiv:2606.12344)
+puts general-purpose "claw" harnesses (OpenClaw, Hermes Agent, nanobot, ZeroClaw, GenericAgent,
+DeepSeek Harness and a Meta-Harness variant) on 350 SWE-bench-style issues in eight languages,
+behind one shared adapter. Its adapter diagnostic is the closest published measurement to this
+project's premise that the interface layer gates what a capable model is observed to do:
+
+- With the same GLM 5.1 backbone, a **bare** adapter (the model writes a unified diff in its final
+  reply) resolves **19.3%**, with **69.1%** of patches failing to apply. A **full** adapter (the
+  model edits files through tools, the runner exports the patch from Git state) resolves
+  **71.2%**, with apply failures below 1.5% (v2, Table 1, means over three runs).
+- With the model held fixed, the seven harnesses spread by up to **24.3 points** (Qwen 3.6-flash).
+  On the strongest model in the grid, DeepSeek-V4.1-Flash, the spread is 10.2 points, and 5.6
+  points without GenericAgent.
+
+How it relates to this project:
+
+- **Different boundary.** Its adapter fixes the *output* contract between agent and scorer. This
+  project measures the *tool-exposure* contract between agent and backend. The two results have
+  the same shape, though: in both, an interface mismatch alone can make a working model look
+  incapable.
+- **Not a component isolation.** v1 says the bare-vs-full comparison *"should not be
+  interpreted as a single-component ablation"* (Experimental Setup, "Adapter diagnostic"; the
+  sentence is not in v2, but the design is unchanged). Like Finding the Right Fit (§5), it
+  compares bundles, and this project's within-subject slices complement it.
+- **Single-run rankings move.** v1 (2026-06-10) reported single runs, with OpenClaw first on GLM
+  5.1 (73.4%). v2 (2026-09-28) reports three-run means, and Hermes Agent is first on all three
+  models (GLM 5.1: Hermes 73.1%, OpenClaw 71.2%). This matches the §5 finding that most
+  "best harness" rankings sit inside sampling noise.
+
+> Source: arXiv:2606.12344 v1 and v2, read first-hand (v1 Experimental Setup; v2 §4.3, §5, §6.1–6.4, Tables 1–2,
+> Limitations).
+
 ## 6. Harness-as-program and harness synthesis (adjacent, orthogonal)
 
 A line of work treats prompts/harnesses as programmable or synthesizable objects:
@@ -248,8 +282,9 @@ or programmed harness still inherits its target CLI's Family A/B status.
   measures the *current* landscape of shipped CLIs, most of which predate or ignore those
   standards for their internal tool loop.
 - **Not** a superset or subset of NLAH. It is the precondition layer NLAH assumes given.
-- **Not** a harness ranking, and not a competitor to Finding the Right Fit (§5). That work
-  compares whole configurations, and this one isolates components inside them.
+- **Not** a harness ranking, and not a competitor to Finding the Right Fit (§5) or
+  Claw-SWE-Bench (§5b). Those works compare whole configurations, and this one isolates
+  components inside them.
 - **Not** evidence for in-band contamination. The Slice 0.3/0.4 claim that payload data leaks
   into the control channel was retracted on 2026-09-25. Nothing in §5 or its secondary analysis
   bears on it.
